@@ -16,7 +16,7 @@ public final class StyledColor {
     StyledColor(UColor fg, UColor background) {
         this.fg = fg;
         this.background = background;
-        this.styles = new ArrayList<Integer>();
+        this.styles = new ArrayList<>();
     }
 
     private StyledColor(UColor fg, UColor background, List<Integer> styles) {
@@ -26,7 +26,7 @@ public final class StyledColor {
     }
 
     private StyledColor withStyle(int code) {
-        List<Integer> newStyles = new ArrayList<Integer>(styles);
+        List<Integer> newStyles = new ArrayList<>(styles);
         if (!newStyles.contains(code)) {
             newStyles.add(code);
         }

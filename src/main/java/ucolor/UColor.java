@@ -1,5 +1,6 @@
 package ucolor;
 
+import utools.UConvert;
 import utools.USys;
 
 import java.io.PrintStream;
@@ -49,14 +50,11 @@ public final class UColor {
         } else if (len != 6) {
             throw new IllegalArgumentException("Invalid hex length: " + len);
         }
-        try {
-            int r = Integer.parseInt(h.substring(0, 2), 16);
-            int g = Integer.parseInt(h.substring(2, 4), 16);
-            int b = Integer.parseInt(h.substring(4, 6), 16);
-            return new UColor(r, g, b);
-        } catch (NumberFormatException e) {
+        if (!h.matches("[0-9A-Fa-f]{6}")) {
             throw new IllegalArgumentException("Invalid hex color: " + hex);
         }
+        byte[] bytes = UConvert.fromHex(h);
+        return new UColor(bytes[0] & 0xFF, bytes[1] & 0xFF, bytes[2] & 0xFF);
     }
 
     public static UColor hsl(double h, double s, double l) {
@@ -81,7 +79,7 @@ public final class UColor {
     }
 
     public String toHex() {
-        return String.format("#%02X%02X%02X", r, g, b);
+        return "#" + UConvert.toHex(new byte[] { (byte) r, (byte) g, (byte) b }).toUpperCase();
     }
 
     public double[] toHsl() {
