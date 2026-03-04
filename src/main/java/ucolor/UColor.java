@@ -1,5 +1,7 @@
 package ucolor;
 
+import utools.USys;
+
 import java.io.PrintStream;
 import java.util.regex.Pattern;
 
@@ -171,17 +173,17 @@ public final class UColor {
     }
 
     public static boolean isSupported() {
-        String noColor = System.getenv("NO_COLOR");
+        String noColor = USys.env("NO_COLOR");
         if (noColor != null) return false;
         if (System.console() == null) return false;
-        String term = System.getenv("TERM");
+        String term = USys.env("TERM");
         if ("dumb".equals(term)) return false;
         return true;
     }
 
     public static boolean is24BitSupported() {
         if (!isSupported()) return false;
-        String ct = System.getenv("COLORTERM");
+        String ct = USys.env("COLORTERM");
         return "truecolor".equals(ct) || "24bit".equals(ct);
     }
 
@@ -194,12 +196,12 @@ public final class UColor {
     }
 
     private static ColorMode detectMode() {
-        String noColor = System.getenv("NO_COLOR");
+        String noColor = USys.env("NO_COLOR");
         if (noColor != null) return ColorMode.NONE;
         if (System.console() == null) return ColorMode.NONE;
-        String term = System.getenv("TERM");
+        String term = USys.env("TERM");
         if ("dumb".equals(term)) return ColorMode.NONE;
-        String ct = System.getenv("COLORTERM");
+        String ct = USys.env("COLORTERM");
         if ("truecolor".equals(ct) || "24bit".equals(ct)) return ColorMode.TRUE_COLOR;
         if (term != null && term.contains("256color")) return ColorMode.COLORS_256;
         // Default to truecolor for modern terminals
