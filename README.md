@@ -1,34 +1,34 @@
 # UColor
 
-Bibliothèque Java pour afficher du texte coloré en terminal. Zero dépendance.
+Java library for displaying colored text in the terminal. Zero dependencies.
 
-## Espaces colorimétriques
+## Color Spaces
 
-| Espace | Exemple |
-|--------|---------|
+| Space | Example |
+|-------|---------|
 | RGB | `UColor.rgb(255, 100, 50)` |
-| Hexadécimal | `UColor.hex("#FF6432")` |
+| Hexadecimal | `UColor.hex("#FF6432")` |
 | HSL | `UColor.hsl(200, 80, 50)` |
 | OKLCH | `UColor.oklch(0.7, 0.15, 150)` |
-| CSS (148 couleurs) | `UColor.css("coral")` |
+| CSS (148 colors) | `UColor.css("coral")` |
 
-## Utilisation
+## Usage
 
 ```java
 import ucolor.UColor;
 
-// Couleurs de base
+// Basic colors
 UColor.css("coral").println("Hello world!");
-UColor.hex("#00BFFF").bold().println("Deep Sky Blue en gras");
-UColor.hsl(280, 70, 60).italic().println("Violet en italique");
+UColor.hex("#00BFFF").bold().println("Deep Sky Blue in bold");
+UColor.hsl(280, 70, 60).italic().println("Violet in italic");
 
 // Printf
-UColor.rgb(0, 200, 100).printf("Progression: %d%%%n", 87);
+UColor.rgb(0, 200, 100).printf("Progress: %d%%%n", 87);
 
 // Foreground + Background
-UColor.css("white").on(UColor.css("darkred")).println(" ERREUR CRITIQUE ");
+UColor.css("white").on(UColor.css("darkred")).println(" CRITICAL ERROR ");
 
-// Gradient OKLCH
+// OKLCH Gradient
 for (int h = 0; h < 360; h += 10) {
     UColor.oklch(0.7, 0.15, h).print("\u2588");
 }
@@ -45,49 +45,49 @@ System.out.println("Hex:   " + c.toHex());
 ## Styles
 
 ```java
-UColor.css("red").bold().println("Gras");
-UColor.css("blue").italic().println("Italique");
-UColor.css("green").underline().println("Souligné");
-UColor.css("yellow").strikethrough().println("Barré");
-UColor.css("coral").bold().underline().println("Chaînable");
+UColor.css("red").bold().println("Bold");
+UColor.css("blue").italic().println("Italic");
+UColor.css("green").underline().println("Underlined");
+UColor.css("yellow").strikethrough().println("Strikethrough");
+UColor.css("coral").bold().underline().println("Chainable");
 ```
 
-| Style | Méthode |
-|-------|---------|
-| Gras | `.bold()` |
-| Faible | `.dim()` |
-| Italique | `.italic()` |
-| Souligné | `.underline()` |
-| Clignotant | `.blink()` |
-| Inversé | `.reverse()` |
-| Barré | `.strikethrough()` |
+| Style | Method |
+|-------|--------|
+| Bold | `.bold()` |
+| Dim | `.dim()` |
+| Italic | `.italic()` |
+| Underline | `.underline()` |
+| Blink | `.blink()` |
+| Reverse | `.reverse()` |
+| Strikethrough | `.strikethrough()` |
 
 ## API
 
-### Création
+### Creation
 
 ```java
 UColor.rgb(r, g, b)          // RGB [0-255]
-UColor.hex("#RRGGBB")        // Hex (aussi #RGB, RRGGBB, RGB)
+UColor.hex("#RRGGBB")        // Hex (also #RGB, RRGGBB, RGB)
 UColor.hsl(h, s, l)          // HSL (h: 0-360, s: 0-100, l: 0-100)
 UColor.oklch(L, C, h)        // OKLCH (L: 0-1, C: 0-0.4, h: 0-360)
-UColor.css("name")           // 148 couleurs CSS nommées
+UColor.css("name")           // 148 named CSS colors
 ```
 
-### Sortie
+### Output
 
 ```java
-color.print("texte");              // sans saut de ligne
-color.println("texte");            // avec saut de ligne
-color.printf("x=%d", 42);         // formaté
-color.printTo(System.err, "err");  // vers un flux
+color.print("text");               // without newline
+color.println("text");             // with newline
+color.printf("x=%d", 42);         // formatted
+color.printTo(System.err, "err");  // to a stream
 
-color.wrap("texte");               // String avec couleur fg
-color.wrapBg("texte");             // String avec couleur bg
-color.fg();                        // séquence ANSI foreground
-color.bg();                        // séquence ANSI background
+color.wrap("text");                // String with fg color
+color.wrapBg("text");              // String with bg color
+color.fg();                        // ANSI foreground sequence
+color.bg();                        // ANSI background sequence
 UColor.reset();                    // "\033[0m"
-UColor.strip(ansiString);          // retire les séquences ANSI
+UColor.strip(ansiString);          // strip ANSI sequences
 ```
 
 ### Conversions
@@ -99,29 +99,29 @@ color.toHsl();    // double[3]
 color.toOklch();  // double[3]
 ```
 
-### Détection terminal
+### Terminal Detection
 
 ```java
-UColor.isSupported()           // support couleurs
-UColor.is24BitSupported()      // support truecolor
-UColor.forceMode(ColorMode.NONE)        // désactiver
-UColor.forceMode(ColorMode.TRUE_COLOR)  // forcer 24-bit
-UColor.forceMode(ColorMode.AUTO)        // auto-détection
+UColor.isSupported()           // color support
+UColor.is24BitSupported()      // truecolor support
+UColor.forceMode(ColorMode.NONE)        // disable
+UColor.forceMode(ColorMode.TRUE_COLOR)  // force 24-bit
+UColor.forceMode(ColorMode.AUTO)        // auto-detection
 ```
 
 ## Build
 
 ```bash
-./gradlew build    # compiler
-./gradlew test     # lancer les 74 tests
-./gradlew jar      # générer build/libs/ucolor-1.0.0.jar
+./gradlew build    # compile
+./gradlew test     # run all 74 tests
+./gradlew jar      # generate build/libs/ucolor-1.0.0.jar
 ```
 
-## Qualité
+## Quality
 
 - **74 tests** JUnit 5
-- **Zero dépendance** runtime
-- **Immutable** et thread-safe
+- **Zero dependencies** at runtime
+- **Immutable** and thread-safe
 - **Java 11+**
 
 ## License
