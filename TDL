@@ -1,0 +1,134 @@
+  Ce Qui Manque Pour Être Plus Solide
+
+  1. Respect de NO_COLOR
+
+     Standard important côté CLI. Si NO_COLOR est défini, désactiver les
+     couleurs par défaut.
+  2. Respect de FORCE_COLOR
+
+     Beaucoup d’outils l’utilisent pour forcer la couleur même hors TTY.
+  3. Modes 16 couleurs / 256 couleurs / truecolor
+
+     Tu as TRUE_COLOR et NONE, mais il faudrait probablement :
+
+     ColorMode.NONE
+     ColorMode.ANSI_16
+     ColorMode.ANSI_256
+     ColorMode.TRUE_COLOR
+     ColorMode.AUTO
+
+     Si le terminal ne supporte pas 24-bit, tu peux dégrader vers 256 ou 16
+     couleurs.
+
+  4. Downgrade automatique
+
+     Exemple :
+
+     UColor.rgb(255, 100, 50)
+
+     devrait sortir :
+      - 38;2;r;g;b en truecolor ;
+      - 38;5;n en 256 couleurs ;
+      - code ANSI proche en 16 couleurs ;
+      - rien si couleur désactivée.
+
+  5. Détection TTY
+
+     En Java, System.console() != null est utile mais pas parfait. Il faut
+     documenter la limite.
+  6. Windows
+
+     Sans Jansi, Windows ancien peut mal gérer ANSI. Il faut dire clairement :
+      - Windows Terminal / PowerShell moderne : OK ;
+      - vieux cmd.exe : support limité ;
+      - pas d’activation native Windows si zéro dépendance.
+  7. API pour styler sans imprimer
+
+     Tu as wrap(), c’est bien. Ajoute peut-être :
+
+     UColor.hex("#f00").apply("text")
+     UColor.style("text", fg, bg, styles...)
+
+     Pour éviter que la lib soit trop orientée println.
+
+  8. Séparer couleur et style
+
+     Aujourd’hui UColor porte aussi bold(), italic(), etc. OK, mais un type
+     UStyle serait plus propre :
+
+     UStyle.of(UColor.css("red")).bold().underline().wrap("Error")
+
+  9. Reset partiel
+
+     reset() remet tout à zéro. Parfois on veut :
+      - reset foreground ;
+      - reset background ;
+      - reset bold ;
+      - reset underline.
+  10. Support hyperlinks OSC 8
+
+  Optionnel, mais utile pour CLI moderne :
+
+  UColor.link("Open", "https://example.com")
+
+  11. Largeur visible
+
+  Si tu fais des tables ou alignements :
+
+  UColor.visibleLength(ansiString)
+
+  strip() aide, mais visibleLength() est plus pratique.
+
+  12. Échapper / nettoyer
+
+  Si texte utilisateur contient déjà des séquences ANSI, prévoir :
+
+  UColor.escapeAnsi(text)
+  UColor.strip(text)
+
+  13. Palette utilities
+
+  Puisque tu as OKLCH, ajoute des fonctions utiles :
+
+  color.lighten(0.1)
+  color.darken(0.1)
+  color.saturate(0.1)
+  color.mix(other, 0.5)
+  color.contrast(other)
+  color.bestTextColor()
+
+  14. Contraste
+
+  Très utile :
+
+  UColor bg = UColor.hex("#003366");
+  UColor text = bg.bestTextColor(); // white ou black
+
+  15. Gradients prêts à l’emploi
+
+  Ton exemple OKLCH est bon. Tu peux officialiser :
+
+  UColor.gradient(start, end, steps)
+  UColor.rainbow(steps)
+
+  16. Validation stricte des entrées
+
+  Définir :
+
+  - rgb(-1, 300, 0) : clamp ou exception ?
+  - hex("bad") : exception ?
+  - css("unknown") : exception ou fallback ?
+  - oklch() hors gamme : clamp ou exception ?
+
+  17. Exceptions typées
+
+  Par exemple :
+
+  UColorException
+  InvalidColorException
+  UnsupportedColorNameException
+
+  18. Documentation sur compatibilité terminal
+
+  Important parce que truecolor dépend du terminal. Beaucoup de terminaux
+  modernes supportent le 24-bit, mais pas tous.
