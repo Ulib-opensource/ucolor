@@ -90,7 +90,18 @@ public final class StyledColor {
         for (int code : styles) {
             sb.append(ESC).append(code).append('m');
         }
-        if (fg != null) sb.append(fg.fg());
+        if (fg != null) {
+            UColor renderedForeground = fg;
+            if (!fg.isOpaque()) {
+                if (background == null || !background.isOpaque()) {
+                    throw new IllegalStateException(
+                        "A translucent foreground needs an explicit opaque background for terminal output"
+                    );
+                }
+                renderedForeground = fg.compositeOn(background);
+            }
+            sb.append(renderedForeground.fg());
+        }
         if (background != null) sb.append(background.bg());
         return sb.toString();
     }
