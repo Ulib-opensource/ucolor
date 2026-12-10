@@ -1,6 +1,19 @@
 # UColor
 
-A Java library for color conversion and terminal styling. There are no third-party runtime dependencies. The public ICC/`ColorSpace` integration uses the standard JDK `java.desktop` module; include it in custom `jlink` runtime images.
+Cross-language libraries for color conversion and terminal styling. This repository currently contains:
+
+- **Java** — the primary implementation and reference API documented below. There are no third-party runtime dependencies. Its ICC/`ColorSpace` integration uses the standard JDK `java.desktop` module; include it in custom `jlink` runtime images.
+- **Python** — an API-aligned implementation in [`python/`](python/), with snake_case aliases, modern CSS parsing, optional Pillow/LittleCMS ICC support, and its own tests. See the [Python README](python/README.md) for its API and usage.
+
+Run Python tests from the subproject directory with:
+
+```bash
+cd python
+python -m pip install -e '.[dev]'
+python -m pytest tests/ -q
+```
+
+Add the optional `icc` extra (`python -m pip install -e '.[dev,icc]'`) to exercise ICC profile conversion; see `python/README.md` for details.
 
 ## Color representation and inputs
 
