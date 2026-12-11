@@ -1,134 +1,28 @@
-  Ce Qui Manque Pour Être Plus Solide
+UColor — état du chantier « supprimer les limites »
 
-  1. Respect de NO_COLOR
+Élargissements implémentés
 
-     Standard important côté CLI. Si NO_COLOR est défini, désactiver les
-     couleurs par défaut.
-  2. Respect de FORCE_COLOR
+- Représentation canonique XYZ D65 double + alpha normalisé double; les vues sRGB entières/hex/ANSI restent compatibles et quantifiées, les conversions en espace colorimétrique conservent des canaux fractionnaires et étendus.
+- Entrées/sorties directes sRGB encodé et linéaire, Display-P3 encodé et linéaire, Adobe RGB (1998), Rec. 2020, ProPhoto RGB, XYZ D50/D65, CIE Lab/LCH, OKLab/OKLCH, HSL/HWB et CMYK.
+- Aller-retour par n'importe quel `java.awt.color.ColorSpace` ou `ICC_Profile`; les surcharges CMYK offrent une API de commodité en pourcentages. Adaptation D50/D65 incluse.
+- Parsing de couleurs CSS statiques : les 148 noms, `transparent`, hex, rgb[a], hsl[a], hwb, lab, lch, oklab, oklch et `color()` pour sRGB, sRGB linéaire, Display-P3, A98-RGB, Rec.2020, ProPhoto RGB et XYZ D50/D65.
+- Compositing XYZ linéaire et mélange OKLab alpha-premultiplié; transformations OKLCH, contraste WCAG et palettes.
+- Quantification ANSI 16/256 couleurs personnalisable, vrai color 24 bits, détection NO_COLOR/FORCE_COLOR et mode forcé.
+- OSC 8, stripping CSI/OSC/DCS et contrôles incomplets, échappement de contrôle, mesure approximative de largeur terminal.
+- Aucune dépendance d'exécution externe; ICC utilise `java.desktop`.
 
-     Beaucoup d’outils l’utilisent pour forcer la couleur même hors TTY.
-  3. Modes 16 couleurs / 256 couleurs / truecolor
+Limites techniques restantes (explicites, mais non ignorées)
 
-     Tu as TRUE_COLOR et NONE, mais il faudrait probablement :
+1. Les API historiques `toRgb`, `toRgba`, `toHex` et ANSI exposent des vues 8 bits sRGB; les nouvelles API `toSrgb`, `toLinearSrgb`, `alpha` et getters de profils gardent les valeurs doubles/étendues.
+2. Le JDK Color Management Module (`ColorSpace` / ICC) utilise des float et dépend du profil fourni. UColor ne peut pas deviner le profil d'impression, le rendu intent, le moteur CMM ni le comportement d'une imprimante.
+3. Le parseur CSS ne résout pas un contexte de navigateur : `currentColor`, `var()`, `calc()`, couleurs relatives, profils ICC nommés par CSS et interpolation déclarée par CSS nécessitent un moteur CSS/contexte extérieur.
+4. ANSI ne transporte ni alpha, ni gamut étendu, ni profile/intent; l'affichage terminal quantifie vers la palette ou l'ANSI truecolor sRGB. Un fond explicite est nécessaire pour composer la transparence.
+5. `visibleLength` reste une estimation Unicode; les polices, locales, terminaux et leurs versions décident de la largeur réelle de certains emoji/caractères ambigus.
+6. Les profils mathématiques intégrés couvrent les espaces listés; les profils inconnus passent par l'API JDK ColorSpace/ICC. Il reste à élargir les tests de fidélité colorimétrique multi-plateforme.
 
-     ColorMode.NONE
-     ColorMode.ANSI_16
-     ColorMode.ANSI_256
-     ColorMode.TRUE_COLOR
-     ColorMode.AUTO
+Validation
 
-     Si le terminal ne supporte pas 24-bit, tu peux dégrader vers 256 ou 16
-     couleurs.
-
-  4. Downgrade automatique
-
-     Exemple :
-
-     UColor.rgb(255, 100, 50)
-
-     devrait sortir :
-      - 38;2;r;g;b en truecolor ;
-      - 38;5;n en 256 couleurs ;
-      - code ANSI proche en 16 couleurs ;
-      - rien si couleur désactivée.
-
-  5. Détection TTY
-
-     En Java, System.console() != null est utile mais pas parfait. Il faut
-     documenter la limite.
-  6. Windows
-
-     Sans Jansi, Windows ancien peut mal gérer ANSI. Il faut dire clairement :
-      - Windows Terminal / PowerShell moderne : OK ;
-      - vieux cmd.exe : support limité ;
-      - pas d’activation native Windows si zéro dépendance.
-  7. API pour styler sans imprimer
-
-     Tu as wrap(), c’est bien. Ajoute peut-être :
-
-     UColor.hex("#f00").apply("text")
-     UColor.style("text", fg, bg, styles...)
-
-     Pour éviter que la lib soit trop orientée println.
-
-  8. Séparer couleur et style
-
-     Aujourd’hui UColor porte aussi bold(), italic(), etc. OK, mais un type
-     UStyle serait plus propre :
-
-     UStyle.of(UColor.css("red")).bold().underline().wrap("Error")
-
-  9. Reset partiel
-
-     reset() remet tout à zéro. Parfois on veut :
-      - reset foreground ;
-      - reset background ;
-      - reset bold ;
-      - reset underline.
-  10. Support hyperlinks OSC 8
-
-  Optionnel, mais utile pour CLI moderne :
-
-  UColor.link("Open", "https://example.com")
-
-  11. Largeur visible
-
-  Si tu fais des tables ou alignements :
-
-  UColor.visibleLength(ansiString)
-
-  strip() aide, mais visibleLength() est plus pratique.
-
-  12. Échapper / nettoyer
-
-  Si texte utilisateur contient déjà des séquences ANSI, prévoir :
-
-  UColor.escapeAnsi(text)
-  UColor.strip(text)
-
-  13. Palette utilities
-
-  Puisque tu as OKLCH, ajoute des fonctions utiles :
-
-  color.lighten(0.1)
-  color.darken(0.1)
-  color.saturate(0.1)
-  color.mix(other, 0.5)
-  color.contrast(other)
-  color.bestTextColor()
-
-  14. Contraste
-
-  Très utile :
-
-  UColor bg = UColor.hex("#003366");
-  UColor text = bg.bestTextColor(); // white ou black
-
-  15. Gradients prêts à l’emploi
-
-  Ton exemple OKLCH est bon. Tu peux officialiser :
-
-  UColor.gradient(start, end, steps)
-  UColor.rainbow(steps)
-
-  16. Validation stricte des entrées
-
-  Définir :
-
-  - rgb(-1, 300, 0) : clamp ou exception ?
-  - hex("bad") : exception ?
-  - css("unknown") : exception ou fallback ?
-  - oklch() hors gamme : clamp ou exception ?
-
-  17. Exceptions typées
-
-  Par exemple :
-
-  UColorException
-  InvalidColorException
-  UnsupportedColorNameException
-
-  18. Documentation sur compatibilité terminal
-
-  Important parce que truecolor dépend du terminal. Beaucoup de terminaux
-  modernes supportent le 24-bit, mais pas tous.
+- `git diff --check` passe.
+- Les 23 sources Java (8 principales, 15 de test) compilent avec Eclipse Compiler 3.45.0 en niveau source 21, sur un runtime Java 25 temporaire.
+- Les 148 méthodes annotées `@Test` passent avec un harnais local temporaire qui reproduit les annotations et assertions JUnit utilisées. Ce résultat valide la compilation et les assertions exercées, mais ne remplace pas le moteur officiel JUnit.
+- `./gradlew test` avec le runner officiel n'a pas pu être exécuté ici : le wrapper a échoué pendant le téléchargement de Gradle 8.5 (`SSLHandshakeException` vers `services.gradle.org`). À confirmer avec Java 21+ et l'accès réseau aux dépendances Gradle/JUnit.

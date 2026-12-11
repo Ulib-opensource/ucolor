@@ -1,2 +1,5 @@
 .gradle/
 build/
+/php/vendor/
+/php/composer.lock
+/php/.phpunit.cache/

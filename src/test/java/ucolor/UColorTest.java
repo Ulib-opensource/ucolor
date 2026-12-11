@@ -64,7 +64,7 @@ class UColorTest {
 
     @Test
     void hexInvalidLength() {
-        assertThrows(IllegalArgumentException.class, () -> UColor.hex("#1234"));
+        assertThrows(IllegalArgumentException.class, () -> UColor.hex("#12345"));
     }
 
     @Test

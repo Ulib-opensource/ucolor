@@ -3,6 +3,9 @@ package ucolor;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Set;
 
 public final class CssColors {
 
@@ -175,14 +178,21 @@ public final class CssColors {
     }
 
     static int[] get(String name) {
-        int[] rgb = COLORS.get(name.toLowerCase());
+        Objects.requireNonNull(name, "name");
+        int[] rgb = COLORS.get(name.toLowerCase(Locale.ROOT));
         if (rgb == null) {
             throw new IllegalArgumentException("Unknown CSS color: " + name);
         }
         return rgb.clone();
     }
 
-    static int size() {
+    /** Returns an immutable set of the supported CSS named-color keywords. */
+    public static Set<String> names() {
+        return COLORS.keySet();
+    }
+
+    /** Returns the number of CSS named-color keywords, including aliases. */
+    public static int size() {
         return COLORS.size();
     }
 }
