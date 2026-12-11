@@ -4,8 +4,11 @@ Cross-language libraries for color conversion and terminal styling. This reposit
 
 - **Java** — the primary implementation and reference API documented below. There are no third-party runtime dependencies. Its ICC/`ColorSpace` integration uses the standard JDK `java.desktop` module; include it in custom `jlink` runtime images.
 - **Python** — an API-aligned implementation in [`python/`](python/), with snake_case aliases, modern CSS parsing, optional Pillow/LittleCMS ICC support, and its own tests. See the [Python README](python/README.md) for its API and usage.
+- **C11** — a portable implementation in [`c/`](c/) with a strict standalone parity harness.
+- **C++17** — an idiomatic value-oriented API in [`cpp/`](cpp/) that bundles the shared C11 engine. See the [C++ README](cpp/README.md) for build and usage.
+- **PHP 8.1+** — an API-aligned implementation in [`php/`](php/) with CSS parsing, color-space adapters, terminal palettes and text helpers. See the [PHP README](php/README.md) for installation and usage.
 
-Run Python tests from the subproject directory with:
+Run the C and C++ tests from their subproject directories with `make test`. Run PHP lint and parity checks from `php/` with `make check` (or just the contract suite with `composer test`); run Python tests from its subproject directory with:
 
 ```bash
 cd python

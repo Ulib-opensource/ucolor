@@ -170,7 +170,11 @@ python -m pip install -e '.[dev]'
 python -m pytest tests/ -q
 ```
 
-The `make` equivalents are `make test`, `make mypy`, `make check` and `make build` (activate `.venv` first). To include the optional ICC test, install `python -m pip install -e '.[dev,icc]'` and rerun pytest. Without Pillow, that specific ICC test is skipped.
+The `make` equivalents are `make test`, `make mypy`, `make check` and `make build` (activate `.venv` first).
+
+`tests/test_java_junit_parity.py` contains a **148-case pytest parametrization**, one case for each Java JUnit `@Test` method, plus an inventory check that keeps the Java and Python case names in sync. Pytest IDs retain the original Java class and method names, and the cases call the Java-style camelCase API where it is public. The remaining Python tests add Python-specific and supplemental edge coverage.
+
+Translations use Python tuples for Java arrays/lists, Python exceptions for Java exception classes, the Python `ColorSpace` adapter protocol, and optional Pillow ICC conversion. To include all ICC cases, install `python -m pip install -e '.[dev,icc]'`; without Pillow, the ICC-dependent cases are skipped.
 
 ## Package layout
 

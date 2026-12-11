@@ -244,7 +244,10 @@ class UColor:
             raise ValueError(f"Expected {color_space.num_components} components for {color_space.name}")
         for index, value in enumerate(values):
             convert.require_finite(f"Color-space component {index}", value)
-        xyz_d50 = tuple(color_space.to_xyz_d50(values))
+        try:
+            xyz_d50 = tuple(color_space.to_xyz_d50(values))
+        except OverflowError as exc:
+            raise ValueError("Color-space conversion overflowed for the supplied components") from exc
         if len(xyz_d50) != 3 or not all(math.isfinite(value) for value in xyz_d50):
             raise ValueError("ColorSpace.to_xyz_d50 must return three finite XYZ values")
         return cls._from_xyz_d65(*convert.xyz_d50_to_d65(*xyz_d50), alpha)
